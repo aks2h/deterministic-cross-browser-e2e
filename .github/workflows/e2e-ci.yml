@@ -1,0 +1,14 @@
+name: Deterministic Cross-Browser E2E & DevSecOps Pipeline
+on: [push, pull_request]
+
+jobs:
+  e2e-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: DevSecOps Dependency Audit
+        run: npm audit --audit-level=high
+      - name: Build Containerized E2E Framework
+        run: docker build -t deterministic-e2e .
+      - name: Run Deterministic Cross-Browser Tests (1500ms Latency)
+        run: docker run --rm --init --ipc=host -e SIMULATED_LATENCY=1500 deterministic-e2e npx playwright test tests/deterministic.spec.js

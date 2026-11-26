@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><body style="font-family:sans-serif;max-width:650px;margin:2rem auto">
+<h1>SwiftBus Ticket Booking</h1>
+<select data-testid="from-select"><option>Vijayawada</option></select>
+<select data-testid="to-select"><option>Hyderabad</option></select>
+<button data-testid="search-buses-btn" onclick="loadBuses()">Search Buses</button>
+<div id="buses"></div>
+<div id="seats" style="display:none;margin-top:1rem">
+  <div data-testid="seat-grid">
+    <button data-testid="seat-A2" onclick="pick(this,'A2')">A2</button>
+    <button data-testid="seat-B1" onclick="pick(this,'B1')">B1</button>
+  </div>
+  <input data-testid="passenger-name-input" id="pname" placeholder="Name" />
+  <button data-testid="confirm-booking-btn" onclick="book()">Confirm</button>
+</div>
+<p data-testid="ticket-confirmation" style="display:none;font-weight:bold;color:green"></p>
+<script>
+let seat="";
+async function loadBuses(){
+  const r=await fetch("/api/buses"); const d=await r.json();
+  document.getElementById("buses").innerHTML=d.map(b=>`<div data-testid="bus-card">${b.name} <button data-testid="select-bus-${b.id}" onclick="document.getElementById('seats').style.display='block'">Select</button></div>`).join("");
+}
+function pick(el,s){ el.classList.add("selected"); seat=s; }
+async function book(){
+  const r=await fetch("/api/book",{method:"POST",body:JSON.stringify({seat,name:document.getElementById("pname").value})});
+  const d=await r.json(); const p=document.querySelector("[data-testid=ticket-confirmation]");
+  p.style.display="block"; p.innerText="PNR: "+d.pnr+" | Seat: "+d.seat;
+}
+</script></body></html>
